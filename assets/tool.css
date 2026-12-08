@@ -1,0 +1,24 @@
+/* Tool-specific layout on top of the shared Open MSME style.css. */
+[hidden] { display:none !important; }
+@media (max-width:620px){ .row2 { grid-template-columns:1fr; } }
+section.card h2.sec { margin-top:22px; padding-top:16px; border-top:1px solid var(--line); }
+.fine { font-size:.8rem; color:var(--ink-3); margin:6px 0 0; }
+.sub3 { font-size:.92rem; margin:18px 0 8px; }
+.note.bad { border-left-color:var(--bad); color:var(--ink-2); }
+.note ul { margin:0; padding-left:18px; }
+#warnings .note { margin-top:12px; }
+.cols + section.card { margin-top:22px; }
+.breakdown thead th { font-size:.8rem; color:var(--ink-3); font-weight:600; }
+.panels { margin-bottom:12px; }
+.panels td { padding:4px 3px; }
+.panels input { width:100%; min-width:0; padding:6px 8px; }
+.panels td:first-child input { min-width:6em; }
+.panels .rm { font:inherit; cursor:pointer; background:none; border:1px solid var(--line-2); color:var(--ink-3); border-radius:6px; padding:4px 9px; }
+.check { display:flex; gap:8px; align-items:flex-start; font-size:.85rem; color:var(--ink-2); margin-top:26px; }
+.check input { margin-top:3px; accent-color:var(--tool); }
+.scroll { overflow-x:auto; }
+.sens th, .sens td { white-space:nowrap; }
+.sens tr.cur td { font-weight:700; background:color-mix(in srgb,var(--tool) 8%,transparent); }
+.sens .save { color:var(--ok); }
+.vh { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+@media print { .cols.calc { grid-template-columns:1fr 1fr; } .sticky { position:static; } .btnrow, #add-panel, .rm { display:none; } }

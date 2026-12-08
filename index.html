@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+  <title>Fabric consumption &amp; marker calculator for garment makers · Open MSME</title>
+  <meta name="description" content="Work out fabric consumption per garment from marker efficiency or measurements, total fabric for the order lay, and what a 1–2% change in marker efficiency does to fabric and cost — free, in your browser, for garment makers in India and the Philippines.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Fabric consumption &amp; marker calculator for garment makers · Open MSME">
+  <meta property="og:description" content="Consumption per garment and per dozen, order fabric by lay plies, weight from GSM, fabric cost with GST/VAT, and the cost of 1–2 points of marker efficiency.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/accent.css">
+  <link rel="stylesheet" href="assets/tool.css">
+  <script src="assets/theme-init.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">
+        <span class="dot"></span><b>Open MSME</b><span class="tag">fabric consumption</span>
+      </a>
+      <span class="sp"></span>
+      <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+      <button class="themer" data-themer type="button">Theme</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="eyebrow">Textiles &amp; garments · India &amp; Philippines</div>
+        <h1>Fabric consumption &amp; marker calculator</h1>
+        <p class="lede">Fabric is most of a garment's cost. Get consumption per garment from your marker or your measurements, the fabric the whole order lay needs, and what one or two points of marker efficiency are worth — before you quote.</p>
+        <div class="who">
+          <span class="pill">Garment makers &amp; merchandisers</span>
+          <span class="pill">Quoting &amp; costing staff</span>
+          <span class="pill">Runs in your browser, no upload</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <div class="cols calc">
+        <section class="card">
+          <h2>Fabric &amp; marker</h2>
+
+          <div class="row2">
+            <div class="field">
+              <label>Width unit</label>
+              <div class="seg" role="group" aria-label="Width unit">
+                <button type="button" data-wunit="cm" aria-pressed="true">cm</button>
+                <button type="button" data-wunit="in" aria-pressed="false">inch</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>Length unit</label>
+              <div class="seg" role="group" aria-label="Length unit">
+                <button type="button" data-lunit="m" aria-pressed="true">metre</button>
+                <button type="button" data-lunit="yd" aria-pressed="false">yard</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label for="widthCm">Usable fabric width <span class="hint">cuttable, inside selvedge</span></label>
+              <div class="inp has-suf">
+                <input type="number" id="widthCm" min="0" step="any" inputmode="decimal">
+                <span class="suf wsuf">cm</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="garmentsPerMarker">Garments per marker</label>
+              <div class="inp">
+                <input type="number" id="garmentsPerMarker" min="1" step="1" inputmode="numeric">
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Consumption from</label>
+            <div class="seg" role="group" aria-label="Consumption source">
+              <button type="button" data-src="marker" aria-pressed="true">Marker report</button>
+              <button type="button" data-src="area" aria-pressed="false">Pattern area</button>
+              <button type="button" data-src="panels" aria-pressed="false">Measurements</button>
+            </div>
+            <p class="fine" id="src-hint"></p>
+          </div>
+
+          <div class="row2">
+            <div class="field" data-for="marker">
+              <label for="markerLength">Marker length</label>
+              <div class="inp has-suf">
+                <input type="number" id="markerLength" min="0" step="any" inputmode="decimal">
+                <span class="suf lsuf">m</span>
+              </div>
+            </div>
+            <div class="field" data-for="area">
+              <label for="patternAreaM2">Pattern area per garment</label>
+              <div class="inp has-suf">
+                <input type="number" id="patternAreaM2" min="0" step="any" inputmode="decimal">
+                <span class="suf">m²</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="efficiencyPct">Marker efficiency</label>
+              <div class="inp has-suf">
+                <input type="number" id="efficiencyPct" min="0" max="100" step="any" inputmode="decimal">
+                <span class="suf">%</span>
+              </div>
+            </div>
+          </div>
+
+          <div data-for="panels">
+            <table class="breakdown panels">
+              <thead><tr><th>Panel</th><th>Length <span class="wsuf">cm</span></th><th>Width <span class="wsuf">cm</span></th><th>Pieces</th><th><span class="vh">Remove</span></th></tr></thead>
+              <tbody id="panel-rows"></tbody>
+            </table>
+            <div class="row2">
+              <div class="field">
+                <label for="seam">Seam allowance <span class="hint">added to every edge</span></label>
+                <div class="inp has-suf">
+                  <input type="number" id="seam" min="0" step="any" inputmode="decimal">
+                  <span class="suf wsuf">cm</span>
+                </div>
+              </div>
+              <div class="field">
+                <label>&nbsp;</label>
+                <button class="btn ghost" id="add-panel" type="button">+ Add panel</button>
+              </div>
+            </div>
+          </div>
+
+          <h2 class="sec">Allowances &amp; order</h2>
+          <div class="row2">
+            <div class="field">
+              <label for="endAllowance">End allowance per ply <span class="hint">both ends</span></label>
+              <div class="inp has-suf">
+                <input type="number" id="endAllowance" min="0" step="any" inputmode="decimal">
+                <span class="suf wsuf">cm</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="orderQty">Order quantity <span class="hint">garments</span></label>
+              <div class="inp">
+                <input type="number" id="orderQty" min="1" step="1" inputmode="numeric">
+              </div>
+            </div>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label for="shrinkPct">Length shrinkage <span class="hint">before cutting</span></label>
+              <div class="inp has-suf">
+                <input type="number" id="shrinkPct" min="0" step="any" inputmode="decimal">
+                <span class="suf">%</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="wastagePct">Wastage allowance <span class="hint">faults, splicing, cutting</span></label>
+              <div class="inp has-suf">
+                <input type="number" id="wastagePct" min="0" step="any" inputmode="decimal">
+                <span class="suf">%</span>
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="gsm">Fabric GSM <span class="hint">optional — for weight and per-kg price</span></label>
+            <div class="inp has-suf">
+              <input type="number" id="gsm" min="0" step="any" inputmode="decimal">
+              <span class="suf">g/m²</span>
+            </div>
+          </div>
+
+          <h2 class="sec">Fabric price</h2>
+          <div class="field">
+            <label>Currency</label>
+            <div class="seg" role="group" aria-label="Currency">
+              <button type="button" data-cur="INR" aria-pressed="true">₹ INR</button>
+              <button type="button" data-cur="PHP" aria-pressed="false">₱ PHP</button>
+            </div>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label for="price">Price <span class="hint">before tax, optional</span></label>
+              <div class="inp has-pre">
+                <span class="pre cursym">₹</span>
+                <input type="text" id="price" inputmode="decimal" autocomplete="off">
+              </div>
+            </div>
+            <div class="field">
+              <label for="priceUnit">Per</label>
+              <select id="priceUnit">
+                <option value="m">metre</option>
+                <option value="kg">kg (needs GSM)</option>
+              </select>
+            </div>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label for="taxPct"><span id="tax-name">GST</span> on fabric <span class="hint">check current rules</span></label>
+              <div class="inp has-suf">
+                <input type="text" id="taxPct" inputmode="decimal" autocomplete="off">
+                <span class="suf">%</span>
+              </div>
+            </div>
+            <div class="field">
+              <label class="check"><input type="checkbox" id="itc"> <span id="itc-label">I can claim input tax credit on this fabric</span></label>
+            </div>
+          </div>
+          <p class="fine" id="tax-hint"></p>
+        </section>
+
+        <section class="card sticky">
+          <h2>Result</h2>
+          <div id="errors" class="note bad" hidden></div>
+          <div class="result-primary">
+            <div class="k">Fabric per garment</div>
+            <div class="v" id="r-main">—</div>
+            <div class="sub" id="r-sub">—</div>
+          </div>
+
+          <table class="breakdown">
+            <tbody>
+              <tr><td>Pattern area per garment</td><td class="num" id="r-area">—</td></tr>
+              <tr><td>Marker length (<span id="r-n">—</span> garments)</td><td class="num" id="r-marker">—</td></tr>
+              <tr><td>Ply length with end allowance</td><td class="num" id="r-ply">—</td></tr>
+              <tr><td>Net per garment</td><td class="num" id="r-net">—</td></tr>
+              <tr><td>Shrinkage &amp; wastage factor</td><td class="num" id="r-gross">—</td></tr>
+              <tr class="total"><td>Per garment, to buy</td><td class="num" id="r-per">—</td></tr>
+              <tr><td>Per dozen</td><td class="num" id="r-dozen">—</td></tr>
+              <tr><td>Weight per garment / dozen</td><td class="num" id="r-kg">—</td></tr>
+            </tbody>
+          </table>
+
+          <h3 class="sub3">Order lay</h3>
+          <table class="breakdown">
+            <tbody>
+              <tr><td>Plies × garments per marker</td><td class="num" id="r-plies">—</td></tr>
+              <tr><td>Garments cut</td><td class="num" id="r-cut">—</td></tr>
+              <tr class="total"><td>Fabric for the order</td><td class="num" id="r-total">—</td></tr>
+              <tr><td>Order fabric weight</td><td class="num" id="r-total-kg">—</td></tr>
+            </tbody>
+          </table>
+
+          <h3 class="sub3">Fabric cost</h3>
+          <table class="breakdown">
+            <tbody>
+              <tr><td>Fabric per garment</td><td class="num" id="c-per">—</td></tr>
+              <tr><td>Fabric per dozen</td><td class="num" id="c-dozen">—</td></tr>
+              <tr><td>Order fabric, before tax</td><td class="num" id="c-base">—</td></tr>
+              <tr><td id="c-tax-label">GST</td><td class="num" id="c-tax">—</td></tr>
+              <tr><td>Supplier invoice total</td><td class="num" id="c-invoice">—</td></tr>
+              <tr class="total"><td>Fabric cost to the order</td><td class="num" id="c-cost">—</td></tr>
+            </tbody>
+          </table>
+
+          <div id="warnings"></div>
+
+          <div class="btnrow">
+            <button class="btn ghost" id="print" type="button">Print / Save PDF</button>
+            <button class="btn ghost" id="reset" type="button">Reset to example</button>
+          </div>
+        </section>
+      </div>
+
+      <section class="card">
+        <h2>What 1–2 points of marker efficiency are worth</h2>
+        <p class="fine">Same garments, same pattern area, same plies — only the marker length changes. Differences are against your current marker.</p>
+        <div class="scroll">
+          <table class="breakdown sens">
+            <thead><tr><th>Efficiency</th><th class="num">Marker</th><th class="num">Per garment</th><th class="num">Order fabric</th><th class="num">Fabric change</th><th class="num">Order cost</th><th class="num">Cost change</th></tr></thead>
+            <tbody id="sens"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="prose">
+        <h2>How it works</h2>
+        <p>A <strong>marker</strong> is the cutting layout: pattern pieces for <em>n</em> garments laid across the usable width of the fabric. <strong>Marker efficiency</strong> is the share of the marker the pattern pieces cover: <code>efficiency = pattern area of n garments ÷ (marker length × usable width)</code>. Turn it around and the marker length for a style is <code>n × pattern area ÷ (width × efficiency)</code>.</p>
+        <p>Choose where your numbers come from. <strong>Marker report</strong>: enter the marker length and efficiency from your CAD marker (or a hand marker you measured) — the tool works out the pattern area. <strong>Pattern area</strong>: enter the area per garment from your pattern software and an efficiency you expect to reach. <strong>Measurements</strong>: describe each panel as a length × width block plus seam allowance; the blocks add up to the pattern area.</p>
+        <p>Each ply of the lay needs the marker length plus an <strong>end allowance</strong>. Consumption per garment is <code>ply length ÷ n</code>. To get the fabric to <strong>buy</strong>, the tool divides by <code>(1 − shrinkage %)</code> — fabric that shrinks before cutting must be bought longer — and multiplies by <code>(1 + wastage %)</code> for faults, splicing and cutting loss.</p>
+        <p>For the <strong>order</strong>, the lay needs <code>plies = order quantity ÷ n</code>, rounded up; the fabric total is plies × ply length, grossed up the same way. If the plies cut more garments than ordered, the result says how many. With a <strong>GSM</strong>, weight is <code>metres × width × GSM ÷ 1000</code> kg.</p>
+        <p>The <strong>efficiency table</strong> keeps the pattern area fixed and recomputes the marker at ±1 and ±2 points, so you can see in metres and money what a tighter or looser marker does to this order.</p>
+
+        <details class="assumptions">
+          <summary>Assumptions, tax &amp; rounding</summary>
+          <p>Fabric quantities are rounded to 0.001 m or 0.001 kg before pricing; all money is in whole paise or centavos, rounded half up. The per-garment and per-dozen cost are priced from the per-garment consumption; the order cost is priced from the order total, so they can differ by rounding.</p>
+          <p><strong>GST (India)</strong> on fabric depends on the fabric's HSN classification, and <strong>VAT (Philippines)</strong> applies when your supplier is VAT-registered. The tool does not decide the rate — enter the rate shown on your supplier's invoice. If you can claim <strong>input tax credit</strong> on the fabric, the tax is recovered and the tool leaves it out of the garment's cost; otherwise the tax is a cost and is added. The supplier invoice total always includes it, because you pay it up front.</p>
+          <p>Shrinkage here is <em>length</em> shrinkage before cutting. Width shrinkage reduces the usable width — enter the width after washing or relaxing. Marker efficiency already covers the gaps between pattern pieces; do not add it again in the wastage allowance.</p>
+          <p>Measurement mode uses rectangular blocks, which are larger than the real curved pieces, so the pattern area comes out high. Calibrate the efficiency you use there against a real marker for the same style.</p>
+          <p>Nothing is saved or sent anywhere. Switching currency only changes the symbol, the tax label and the starting tax rate; nothing is converted.</p>
+        </details>
+
+        <div class="note">An estimate for costing and quoting — confirm consumption on a real marker and a pilot lay before buying fabric for bulk.</div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT</span>
+      <span><a href="https://github.com/Sreenivas-Sadhu-Prabhakara/fabric-consumption-marker-calculator">Source</a> · <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+    </div>
+  </footer>
+
+  <script src="assets/ui.js"></script>
+  <script src="assets/fabric.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
